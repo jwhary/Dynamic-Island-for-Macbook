@@ -19,6 +19,7 @@
         { "path": "<PRODUCTS>/Dynamic Island.app", "id": "4B7BC84330CE063300737859", "type": "wrapper.application", "index": false },
       ],
     },
+    { "path": ".gitignore", "target-membership": [ "Dynamic Island/resources" ] },
   ],
   "targets": [
     {
