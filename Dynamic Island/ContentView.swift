@@ -8,17 +8,15 @@
 import SwiftUI
 
 struct ContentView: View {
-    var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
-    }
-}
+    @State private var isExpanded = false
 
-#Preview {
-    ContentView()
+    var body: some View {
+        UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16)
+            .fill(isExpanded ? Color.black : Color.black.opacity(0.01))
+            .frame(width: isExpanded ? 400 : 220,
+                   height: isExpanded ? 120 : 32)
+            .onHover { isExpanded = $0 }
+            .animation(.spring(duration: 0.35, bounce: 0.25), value: isExpanded)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
 }

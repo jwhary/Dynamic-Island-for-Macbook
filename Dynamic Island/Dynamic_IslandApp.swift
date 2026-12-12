@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct Dynamic_IslandApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        MenuBarExtra("Dynamic Island", systemImage: "capsule.fill") {
+            Button("Quit") { NSApplication.shared.terminate(nil) }
         }
     }
 }
