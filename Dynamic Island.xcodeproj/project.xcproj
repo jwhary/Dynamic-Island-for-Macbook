@@ -11,6 +11,7 @@
     ],
   },
   "files": [
+    { "path": "README.md", "target-membership": [ "Dynamic Island/resources" ] },
     { "kind": "folder", "path": "Dynamic Island", "target-membership": [ "Dynamic Island" ] },
     {
       "kind": "group",
@@ -20,6 +21,7 @@
       ],
     },
     { "path": ".gitignore", "target-membership": [ "Dynamic Island/resources" ] },
+    { "path": "screenshot.png" },
   ],
   "targets": [
     {
