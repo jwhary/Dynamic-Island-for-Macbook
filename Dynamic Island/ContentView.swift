@@ -34,23 +34,39 @@ struct ContentView: View {
     }
 
     private var controls: some View {
-        VStack(spacing: 4) {
-            Text(track.first ?? "Nothing playing").font(.headline)
-            Text(track.count > 1 ? track[1] : " ").font(.caption).opacity(0.6)
+        HStack(spacing: 14) {
+            artwork
 
-            HStack(spacing: 24) {
-                button("backward.fill") { SpotifyController.previous() }
-                button(isPlaying ? "pause.fill" : "play.fill") {
-                    SpotifyController.playPause()
-                    isPlaying.toggle()
+            VStack(spacing: 4) {
+                Text(track.first ?? "Nothing playing").font(.headline)
+                Text(track.count > 1 ? track[1] : " ").font(.caption).opacity(0.6)
+
+                HStack(spacing: 24) {
+                    button("backward.fill") { SpotifyController.previous() }
+                    button(isPlaying ? "pause.fill" : "play.fill") {
+                        SpotifyController.playPause()
+                        isPlaying.toggle()
+                    }
+                    button("forward.fill") { SpotifyController.next() }
                 }
-                button("forward.fill") { SpotifyController.next() }
             }
+            .frame(maxWidth: .infinity)
         }
         .lineLimit(1)
         .foregroundStyle(.white)
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
+    }
+
+    private var artwork: some View {
+        AsyncImage(url: track.count > 2 ? URL(string: track[2]) : nil) { image in
+            image.resizable().scaledToFill()
+        } placeholder: {
+            Color.white.opacity(0.1)
+                .overlay(Image(systemName: "music.note"))
+        }
+        .frame(width: 70, height: 70)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private func button(_ symbol: String, action: @escaping () -> Void) -> some View {

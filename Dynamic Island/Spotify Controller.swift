@@ -35,7 +35,7 @@ enum SpotifyController {
     static func currentTrack() -> [String] {
         let result = run("""
         if application "Spotify" is running then
-            tell application "Spotify" to return (name of current track) & linefeed & (artist of current track)
+            tell application "Spotify" to return (name of current track) & linefeed & (artist of current track) & linefeed & (artwork url of current track)
         end if
         """)
         return result?.stringValue?.components(separatedBy: "\n") ?? []
