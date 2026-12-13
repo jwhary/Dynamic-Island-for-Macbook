@@ -45,7 +45,7 @@ struct ContentView: View {
             .onAppear { refresh() }
             .onReceive(spotifyChanged) { _ in refresh() }
             .onReceive(ticker) { _ in
-                if isExpanded && !isSeeking { progress = SpotifyController.progress() }
+                if isExpanded && isPlaying && !isSeeking { progress = SpotifyController.progress() }
             }
             .animation(.spring(duration: 0.35, bounce: isExpanded ? 0.25 : 0), value: isExpanded)
             .animation(.spring(duration: 0.35, bounce: isPlaying ? 0.25 : 0), value: isPlaying)

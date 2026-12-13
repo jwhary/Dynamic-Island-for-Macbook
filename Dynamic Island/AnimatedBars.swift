@@ -9,16 +9,38 @@ import SwiftUI
 
 struct AnimatedBars: View {
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 2) {
-                ForEach(0..<4, id: \.self) { i in
-                    Capsule()
-                        .frame(width: 3, height: 5 + 11 * abs(sin(time * 4 + Double(i) * 1.7)))
-                }
-            }
-            .frame(height: 16)
-            .foregroundStyle(.green)
+        BarsRepresentable().frame(width: 18, height: 16)
+    }
+}
+
+private struct BarsRepresentable: NSViewRepresentable {
+    func makeNSView(context: Context) -> BarsView { BarsView() }
+    func updateNSView(_ nsView: BarsView, context: Context) {}
+}
+
+private final class BarsView: NSView {
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard window != nil else { return }
+
+        let root = CALayer()
+        for (i, duration) in [0.45, 0.6, 0.38, 0.52].enumerated() {
+            let bar = CALayer()
+            bar.frame = CGRect(x: CGFloat(i) * 5, y: 0, width: 3, height: 16)
+            bar.cornerRadius = 1.5
+            bar.backgroundColor = NSColor.systemGreen.cgColor
+
+            let bounce = CABasicAnimation(keyPath: "transform.scale.y")
+            bounce.fromValue = 0.3
+            bounce.toValue = 1.0
+            bounce.duration = duration
+            bounce.autoreverses = true
+            bounce.repeatCount = .infinity
+            bar.add(bounce, forKey: "bounce")
+
+            root.addSublayer(bar)
         }
+        layer = root
+        wantsLayer = true
     }
 }

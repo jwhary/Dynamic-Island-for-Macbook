@@ -42,11 +42,8 @@ enum SpotifyController {
     }
     
     static func progress() -> Double {
-        let result = run("""
-        if application "Spotify" is running then
-            tell application "Spotify" to return {player position, duration of current track}
-        end if
-        """)
+        var error: NSDictionary?
+        let result = progressScript?.executeAndReturnError(&error)
         guard let result, result.numberOfItems == 2,
               let position = result.atIndex(1)?.doubleValue,
               let duration = result.atIndex(2)?.doubleValue,
@@ -61,4 +58,10 @@ enum SpotifyController {
         end if
         """)
     }
+    
+    private static let progressScript = NSAppleScript(source: """
+    if application "Spotify" is running then
+        tell application "Spotify" to return {player position, duration of current track}
+    end if
+    """)
 }
