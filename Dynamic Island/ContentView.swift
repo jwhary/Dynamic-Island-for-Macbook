@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var isPlaying = false
     @State private var track: [String] = []
     @State private var progress = 0.0
+    @State private var isSeeking = false
 
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -30,10 +31,11 @@ struct ContentView: View {
             .onHover { hovering in
                 isExpanded = hovering
                 if hovering { refresh() }
+                if !hovering { isSeeking = false }
             }
             .onReceive(spotifyChanged) { _ in refresh() }
             .onReceive(ticker) { _ in
-                if isExpanded { progress = SpotifyController.progress() }
+                if isExpanded && !isSeeking { progress = SpotifyController.progress() }
             }
             .animation(.spring(duration: 0.35, bounce: 0.25), value: isExpanded)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -47,8 +49,12 @@ struct ContentView: View {
                 Text(track.first ?? "Nothing playing").font(.headline)
                 Text(track.count > 1 ? track[1] : " ").font(.caption).opacity(0.6)
                 
-                ProgressView(value: progress)
-                    .tint(.white)
+                Slider(value: $progress, in: 0...1) { editing in
+                    isSeeking = editing
+                    if !editing { SpotifyController.seek(to: progress) }
+                }
+                .controlSize(.mini)
+                .tint(.white)
 
                 HStack(spacing: 24) {
                     button("backward.fill") { SpotifyController.previous() }

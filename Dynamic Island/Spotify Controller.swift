@@ -53,4 +53,12 @@ enum SpotifyController {
               duration > 0 else { return 0 }
         return min(position / (duration / 1000), 1)   // duration is in milliseconds
     }
+    
+    static func seek(to fraction: Double) {
+        run("""
+        if application "Spotify" is running then
+            tell application "Spotify" to set player position to ((duration of current track) / 1000 * \(fraction))
+        end if
+        """)
+    }
 }
