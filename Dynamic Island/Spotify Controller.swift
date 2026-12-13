@@ -40,4 +40,17 @@ enum SpotifyController {
         """)
         return result?.stringValue?.components(separatedBy: "\n") ?? []
     }
+    
+    static func progress() -> Double {
+        let result = run("""
+        if application "Spotify" is running then
+            tell application "Spotify" to return {player position, duration of current track}
+        end if
+        """)
+        guard let result, result.numberOfItems == 2,
+              let position = result.atIndex(1)?.doubleValue,
+              let duration = result.atIndex(2)?.doubleValue,
+              duration > 0 else { return 0 }
+        return min(position / (duration / 1000), 1)   // duration is in milliseconds
+    }
 }

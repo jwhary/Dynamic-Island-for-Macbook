@@ -12,6 +12,9 @@ struct ContentView: View {
     @State private var isExpanded = false
     @State private var isPlaying = false
     @State private var track: [String] = []
+    @State private var progress = 0.0
+
+    private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private let spotifyChanged = DistributedNotificationCenter.default()
         .publisher(for: Notification.Name("com.spotify.client.PlaybackStateChanged"))
@@ -20,7 +23,7 @@ struct ContentView: View {
         UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16)
             .fill(isExpanded ? Color.black : Color.black.opacity(0.01))
             .frame(width: isExpanded ? 360 : 200,
-                   height: isExpanded ? 120 : 32)
+                   height: isExpanded ? 140 : 32)
             .overlay(alignment: .bottom) {
                 if isExpanded { controls }
             }
@@ -29,6 +32,9 @@ struct ContentView: View {
                 if hovering { refresh() }
             }
             .onReceive(spotifyChanged) { _ in refresh() }
+            .onReceive(ticker) { _ in
+                if isExpanded { progress = SpotifyController.progress() }
+            }
             .animation(.spring(duration: 0.35, bounce: 0.25), value: isExpanded)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -40,6 +46,9 @@ struct ContentView: View {
             VStack(spacing: 4) {
                 Text(track.first ?? "Nothing playing").font(.headline)
                 Text(track.count > 1 ? track[1] : " ").font(.caption).opacity(0.6)
+                
+                ProgressView(value: progress)
+                    .tint(.white)
 
                 HStack(spacing: 24) {
                     button("backward.fill") { SpotifyController.previous() }
@@ -82,5 +91,6 @@ struct ContentView: View {
     private func refresh() {
         isPlaying = SpotifyController.isPlaying()
         track = SpotifyController.currentTrack()
+        progress = SpotifyController.progress()
     }
 }
