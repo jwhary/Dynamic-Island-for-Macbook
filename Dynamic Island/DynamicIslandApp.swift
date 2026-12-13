@@ -11,27 +11,34 @@ import ServiceManagement
 @main
 struct DynamicIslandApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some Scene {
         MenuBarExtra("Dynamic Island", systemImage: "capsule.fill") {
-            Toggle("Launch at Login", isOn: Binding(
-                get: { launchAtLogin },
-                set: { enable in
-                    do {
-                        if enable {
-                            try SMAppService.mainApp.register()
-                        } else {
-                            try SMAppService.mainApp.unregister()
-                        }
-                    } catch {
-                        print("Login item error: \(error)")
-                    }
-                    launchAtLogin = SMAppService.mainApp.status == .enabled
-                }
-            ))
+            LaunchAtLoginToggle()
             Divider()
             Button("Quit") { NSApplication.shared.terminate(nil) }
         }
+    }
+}
+
+struct LaunchAtLoginToggle: View {
+    @State private var isOn = SMAppService.mainApp.status == .enabled
+
+    var body: some View {
+        Toggle("Launch at Login", isOn: Binding(
+            get: { isOn },
+            set: { enable in
+                do {
+                    if enable {
+                        try SMAppService.mainApp.register()
+                    } else {
+                        try SMAppService.mainApp.unregister()
+                    }
+                } catch {
+                    print("Login item error: \(error)")
+                }
+                isOn = SMAppService.mainApp.status == .enabled
+            }
+        ))
     }
 }
