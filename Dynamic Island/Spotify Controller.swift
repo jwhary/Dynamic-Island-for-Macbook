@@ -28,4 +28,16 @@ enum SpotifyController {
         if let error { print(error) }
         return result
     }
+    
+    static func next() { run("tell application \"Spotify\" to next track") }
+    static func previous() { run("tell application \"Spotify\" to previous track") }
+
+    static func currentTrack() -> [String] {
+        let result = run("""
+        if application "Spotify" is running then
+            tell application "Spotify" to return (name of current track) & linefeed & (artist of current track)
+        end if
+        """)
+        return result?.stringValue?.components(separatedBy: "\n") ?? []
+    }
 }

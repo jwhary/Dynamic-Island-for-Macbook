@@ -6,35 +6,65 @@
 //
 
 import SwiftUI
+import Combine
 
 struct ContentView: View {
     @State private var isExpanded = false
     @State private var isPlaying = false
+    @State private var track: [String] = []
+
+    private let spotifyChanged = DistributedNotificationCenter.default()
+        .publisher(for: Notification.Name("com.spotify.client.PlaybackStateChanged"))
 
     var body: some View {
         UnevenRoundedRectangle(bottomLeadingRadius: 16, bottomTrailingRadius: 16)
             .fill(isExpanded ? Color.black : Color.black.opacity(0.01))
-            .frame(width: isExpanded ? 400 : 220,
+            .frame(width: isExpanded ? 360 : 200,
                    height: isExpanded ? 120 : 32)
             .overlay(alignment: .bottom) {
-                if isExpanded {
-                    Button {
-                        SpotifyController.playPause()
-                        isPlaying.toggle()
-                    } label: {
-                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                            .font(.title)
-                            .foregroundStyle(.white)
-                            .contentTransition(.symbolEffect(.replace))
-                            .frame(width: 40, height: 40)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.bottom, 20)
-                    .onAppear { isPlaying = SpotifyController.isPlaying() }
-                }
+                if isExpanded { controls }
             }
-            .onHover { isExpanded = $0 }
+            .onHover { hovering in
+                isExpanded = hovering
+                if hovering { refresh() }
+            }
+            .onReceive(spotifyChanged) { _ in refresh() }
             .animation(.spring(duration: 0.35, bounce: 0.25), value: isExpanded)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var controls: some View {
+        VStack(spacing: 4) {
+            Text(track.first ?? "Nothing playing").font(.headline)
+            Text(track.count > 1 ? track[1] : " ").font(.caption).opacity(0.6)
+
+            HStack(spacing: 24) {
+                button("backward.fill") { SpotifyController.previous() }
+                button(isPlaying ? "pause.fill" : "play.fill") {
+                    SpotifyController.playPause()
+                    isPlaying.toggle()
+                }
+                button("forward.fill") { SpotifyController.next() }
+            }
+        }
+        .lineLimit(1)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+    }
+
+    private func button(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.title2)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 40, height: 36)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func refresh() {
+        isPlaying = SpotifyController.isPlaying()
+        track = SpotifyController.currentTrack()
     }
 }
