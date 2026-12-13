@@ -6,3 +6,26 @@
 //
 
 import Foundation
+
+enum SpotifyController {
+    static func playPause() {
+        run("tell application \"Spotify\" to playpause")
+    }
+
+    static func isPlaying() -> Bool {
+        let result = run("""
+        if application "Spotify" is running then
+            tell application "Spotify" to return player state as string
+        end if
+        """)
+        return result?.stringValue == "playing"
+    }
+
+    @discardableResult
+    private static func run(_ source: String) -> NSAppleEventDescriptor? {
+        var error: NSDictionary?
+        let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
+        if let error { print(error) }
+        return result
+    }
+}
