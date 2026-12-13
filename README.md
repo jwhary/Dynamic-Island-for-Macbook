@@ -32,3 +32,7 @@ An iPhone-style Dynamic Island for the MacBook notch, built with Swift and Swift
 ## Known limitations
 
 - The animated bars are decorative and don't react to the audio.
+
+## Disclaimer
+
+This is a personal project and isn't affiliated with or endorsed by Apple or Spotify. Dynamic Island and MacBook are trademarks of Apple Inc. Spotify is a trademark of Spotify AB.
