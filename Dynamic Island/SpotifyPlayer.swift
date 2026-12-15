@@ -12,6 +12,8 @@ import Observation
 final class SpotifyPlayer {
     var isPlaying = false
     var isSeeking = false
+    var volume = 50.0
+    var isAdjustingVolume = false
     var progress = 0.0
     private var track: [String] = []
 
@@ -23,6 +25,7 @@ final class SpotifyPlayer {
         isPlaying = SpotifyController.isPlaying()
         track = SpotifyController.currentTrack()
         progress = SpotifyController.progress()
+        if !isAdjustingVolume { volume = SpotifyController.volume() }
     }
 
     func tick() {

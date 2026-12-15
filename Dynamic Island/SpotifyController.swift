@@ -64,4 +64,22 @@ enum SpotifyController {
         tell application "Spotify" to return {player position, duration of current track}
     end if
     """)
+    
+    static func volume() -> Double {
+        let result = run("""
+        if application "Spotify" is running then
+            tell application "Spotify" to return sound volume
+        end if
+        """)
+        guard let result else { return 50 }
+        return Double(result.int32Value)
+    }
+
+    static func setVolume(_ value: Double) {
+        run("""
+        if application "Spotify" is running then
+            tell application "Spotify" to set sound volume to \(Int(value))
+        end if
+        """)
+    }
 }

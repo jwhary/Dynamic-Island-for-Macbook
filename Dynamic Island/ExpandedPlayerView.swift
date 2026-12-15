@@ -32,6 +32,13 @@ struct ExpandedPlayerView: View {
                 }
             }
             .frame(maxWidth: .infinity)
+
+            VerticalVolumeSlider(value: $player.volume) { editing in
+                player.isAdjustingVolume = editing
+            }
+            .onChange(of: player.volume) { _, newValue in
+                if player.isAdjustingVolume { SpotifyController.setVolume(newValue) }
+            }
         }
         .lineLimit(1)
         .foregroundStyle(.white)
