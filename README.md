@@ -12,7 +12,7 @@ An iPhone-style Dynamic Island for the MacBook notch, built with Swift and Swift
 - Seekable progress bar
 - Menu bar icon with Launch at Login and Quit
 - Charging animation with battery percentage when you plug in
-- Vertical volume slider for Spotify controll
+- Vertical volume slider for Spotify control
 
 ## Requirements
 
